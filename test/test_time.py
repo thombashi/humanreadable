@@ -226,6 +226,18 @@ class Test_Time_get_as:
 
 class Test_Time_to_humanreadable:
     @pytest.mark.parametrize(
+        ["value", "style", "expected"],
+        [
+            ["-1s", "full", "-1 seconds"],
+            ["-1.5s", "full", "-1 seconds 500 milliseconds"],
+            ["-90061s", "short", "-1d 1h 1m 1s"],
+            ["-0.5us", "full", "0 microseconds"],
+        ],
+    )
+    def test_negative_duration(self, value, style, expected):
+        assert Time(value).to_humanreadable(style=style) == expected
+
+    @pytest.mark.parametrize(
         ["value", "default_unit", "style", "expected"],
         [
             ["0", Time.Unit.SECOND, "full", "0 seconds"],

@@ -215,28 +215,29 @@ class Time(HumanReadableValue):
 
         items: list[str] = []
 
-        if self.days >= 1:
-            items.append(f"{int(self.days):d}{_to_unit_str(self.Unit.DAY, style)}")
-        if self.hours % 24 >= 1:
-            items.append(f"{int(self.hours) % 24:d}{_to_unit_str(self.Unit.HOUR, style)}")
-        if self.minutes % 60 >= 1:
-            items.append(f"{int(self.minutes) % 60:d}{_to_unit_str(self.Unit.MINUTE, style)}")
-        if self.seconds % 60 >= 1:
-            items.append(f"{int(self.seconds) % 60:d}{_to_unit_str(self.Unit.SECOND, style)}")
-        if self.milliseconds % 1000 >= 1:
-            items.append(
-                f"{int(self.milliseconds) % 1000:d}{_to_unit_str(self.Unit.MILLISECOND, style)}"
-            )
-        if self.microseconds % 1000 >= 1:
-            items.append(
-                f"{int(self.microseconds) % 1000:d}{_to_unit_str(self.Unit.MICROSECOND, style)}"
-            )
+        total = int(self._number * self.__calc_coef(self._from_unit, self.Unit.MICROSECOND))
+        seconds, micros = divmod(abs(total), 1000000)
+        minutes, seconds = divmod(seconds, 60)
+        hours, minutes = divmod(minutes, 60)
+        days, hours = divmod(hours, 24)
+        millis, micros = divmod(micros, 1000)
+        for value, unit in (
+            (days, self.Unit.DAY),
+            (hours, self.Unit.HOUR),
+            (minutes, self.Unit.MINUTE),
+            (seconds, self.Unit.SECOND),
+            (millis, self.Unit.MILLISECOND),
+            (micros, self.Unit.MICROSECOND),
+        ):
+            if value:
+                items.append(f"{value:d}{_to_unit_str(unit, style)}")
 
         if not items:
             unit = self._default_unit or self._from_unit
             return f"0{_to_unit_str(unit, style)}"
 
-        return " ".join(items)
+        sign = "-" if total < 0 else ""
+        return sign + " ".join(items)
 
     def _normalize_unit(self, unit: str | SupportsUnit | None) -> SupportsUnit | None:
         if isinstance(unit, TimeUnit):
