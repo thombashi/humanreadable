@@ -14,6 +14,7 @@ from ._common import compile_units_regex_pattern
 from ._types import HumanReadableStyle, SupportsUnit, TextUnitsMap, Units
 from .error import ParameterError
 
+_RE_TIME_COMPONENT: Final[Pattern[str]] = re.compile(r"(?:\d+(?:\.\d*)?|\.\d+)\s*[a-zA-Z]+")
 
 _DAY_STR_UNITS: Final[Units] = ("d", "day", "days")
 _HOUR_STR_UNITS: Final[Units] = ("h", "hour", "hours")
@@ -132,7 +133,7 @@ class Time(HumanReadableValue):
         ]
 
     def __init__(self, readable_value: str, default_unit: str | SupportsUnit | None = None) -> None:
-        values = re.findall(r"\d+\s*[a-zA-Z]+", readable_value)
+        values = _RE_TIME_COMPONENT.findall(readable_value)
         if len(values) <= 1:
             super().__init__(readable_value, default_unit)
             return
@@ -259,7 +260,7 @@ def _parse(value: str | Time, default_unit: str | SupportsUnit | None = None) ->
 
     sum: Time | None = None
 
-    for item in reversed(re.findall(r"\d+\s*[a-zA-Z]+", value)):
+    for item in reversed(_RE_TIME_COMPONENT.findall(value)):
         t = Time(item, default_unit=default_unit)
         if sum is None:
             sum = t
